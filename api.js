@@ -23,6 +23,11 @@ function supabaseApi() {
     async signIn(email, password) {
       must(await sb.auth.signInWithPassword({ email, password }));
     },
+    async signUp(email, password) {
+      const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + location.pathname } });
+      if (error) throw error;
+      return !!data.session; // true = sofort eingeloggt (keine Bestätigung nötig)
+    },
     async signOut() { await sb.auth.signOut(); },
     async loadAll() {
       // Supabase liefert max. 1000 Zeilen pro Abfrage → seitenweise laden
@@ -124,7 +129,7 @@ function demoApi() {
       if (!db) { db = makeDemo(); persist(); }
       return 'me';
     },
-    async signIn() {}, async signOut() { try { localStorage.removeItem(KEY); } catch {} db = makeDemo(); },
+    async signIn() {}, async signUp() { return true; }, async signOut() { try { localStorage.removeItem(KEY); } catch {} db = makeDemo(); },
     async loadAll() { return { me: 'me', ...structuredClone(db) }; },
     async saveSession(s, taskIds) {
       const row = { id: 's' + Date.now(), ...s };

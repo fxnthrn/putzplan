@@ -303,6 +303,11 @@ function supabaseApi() {
     async signIn(email, password) {
       must(await sb.auth.signInWithPassword({ email, password }));
     },
+    async signUp(email, password) {
+      const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + location.pathname } });
+      if (error) throw error;
+      return !!data.session; // true = sofort eingeloggt (keine Bestätigung nötig)
+    },
     async signOut() { await sb.auth.signOut(); },
     async loadAll() {
       // Supabase liefert max. 1000 Zeilen pro Abfrage → seitenweise laden
@@ -404,7 +409,7 @@ function demoApi() {
       if (!db) { db = makeDemo(); persist(); }
       return 'me';
     },
-    async signIn() {}, async signOut() { try { localStorage.removeItem(KEY); } catch {} db = makeDemo(); },
+    async signIn() {}, async signUp() { return true; }, async signOut() { try { localStorage.removeItem(KEY); } catch {} db = makeDemo(); },
     async loadAll() { return { me: 'me', ...structuredClone(db) }; },
     async saveSession(s, taskIds) {
       const row = { id: 's' + Date.now(), ...s };
@@ -535,20 +540,30 @@ const rerender = () => { route.keep = true; route(); };
 // ------------------------------------------------------------
 // Login
 // ------------------------------------------------------------
-function renderLogin() {
+function renderLogin(mode = 'in') {
   tabs.hidden = true;
+  const up = mode === 'up';
   app.innerHTML = `
     <h1>Putzplan 🧽</h1>
-    <p class="muted">Melde dich mit deinem Account an.</p>
+    <p class="muted">${up ? 'Lege dein Konto an. Das Passwort wählst du selbst.' : 'Melde dich mit deinem Account an.'}</p>
     <form id="login" class="card">
       <label for="em">E-Mail</label><input id="em" type="email" autocomplete="username" required>
-      <label for="pw">Passwort</label><input id="pw" type="password" autocomplete="current-password" required>
-      <button class="block" style="margin-top:16px">Anmelden</button>
-    </form>`;
+      <label for="pw">Passwort${up ? ' (mind. 6 Zeichen)' : ''}</label><input id="pw" type="password" minlength="6" autocomplete="${up ? 'new-password' : 'current-password'}" required>
+      <button class="block" style="margin-top:16px">${up ? 'Konto erstellen' : 'Anmelden'}</button>
+    </form>
+    <button class="ghost block" id="switch">${up ? 'Ich habe schon ein Konto' : 'Noch kein Konto? Konto erstellen'}</button>`;
+  document.getElementById('switch').onclick = () => renderLogin(up ? 'in' : 'up');
   document.getElementById('login').onsubmit = async (e) => {
     e.preventDefault();
-    const ok = await guard(async () => { await api.signIn(e.target.em.value.trim(), e.target.pw.value); return true; });
-    if (ok) location.reload();
+    const email = e.target.em.value.trim(), pw = e.target.pw.value;
+    if (!up) {
+      const ok = await guard(async () => { await api.signIn(email, pw); return true; });
+      if (ok) location.reload();
+      return;
+    }
+    const res = await guard(() => api.signUp(email, pw));
+    if (res === true) return location.reload();
+    if (res === false) app.innerHTML = `<h1>Fast geschafft ✉️</h1><div class="card"><p style="margin-top:0">Dein Konto für <b>${esc(email)}</b> ist angelegt. Es muss noch freigeschaltet werden – entweder über den Link in der Bestätigungs-Mail oder durch Claude.</p><button class="block" onclick="location.reload()">Zur Anmeldung</button></div>`;
   };
 }
 
