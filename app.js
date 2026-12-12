@@ -108,6 +108,8 @@ function renderLogin(mode = 'in') {
     }
     const res = await guard(() => api.signUp(email, pw));
     if (res === true) return location.reload();
+    // Eingeladene Konten sind sofort bestätigt → direkt anmelden
+    if (res === false) { try { await api.signIn(email, pw); return location.reload(); } catch {} }
     if (res === false) app.innerHTML = `<h1>Fast geschafft ✉️</h1><div class="card"><p style="margin-top:0">Dein Konto für <b>${esc(email)}</b> ist angelegt. Es muss noch freigeschaltet werden – entweder über den Link in der Bestätigungs-Mail oder durch Claude.</p><button class="block" onclick="location.reload()">Zur Anmeldung</button></div>`;
   };
 }
