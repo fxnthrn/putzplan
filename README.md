@@ -1,4 +1,4 @@
-# Putzplan 🧽
+# Schönes Schrubben 🧽
 
 Kleine Web-App (PWA) für zwei Personen: Putz-Checklisten pro Raum, Wochenplanung,
 Push-Erinnerungen und Statistiken, wer wie oft und wie gründlich geputzt hat.

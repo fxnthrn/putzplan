@@ -89,7 +89,7 @@ function renderLogin(mode = 'in') {
   tabs.hidden = true;
   const up = mode === 'up';
   app.innerHTML = `
-    <h1>Putzplan 🧽</h1>
+    <h1>Schönes Schrubben 🧽</h1>
     <p class="muted">${up ? 'Lege dein Konto an. Das Passwort wählst du selbst.' : 'Melde dich mit deinem Account an.'}</p>
     <form id="login" class="card">
       <label for="em">E-Mail</label><input id="em" type="email" autocomplete="username" required>
@@ -516,7 +516,7 @@ async function renderSettings() {
       ${DEMO ? '<p class="muted small">Im Demo-Modus nicht verfügbar.</p>'
         : isIOS && !standalone ? '<div class="banner">Auf dem iPhone funktionieren Benachrichtigungen nur, wenn die App auf dem Home-Bildschirm liegt: In Safari auf <b>Teilen</b> tippen, dann <b>„Zum Home-Bildschirm“</b>. Danach die App von dort öffnen.</div>'
         : ps === 'unsupported' ? '<p class="muted small">Dieser Browser unterstützt keine Push-Benachrichtigungen.</p>'
-        : ps === 'denied' ? '<p class="muted small">Benachrichtigungen sind blockiert. Erlaube sie in den iPhone-Einstellungen unter Mitteilungen → Putzplan.</p>'
+        : ps === 'denied' ? '<p class="muted small">Benachrichtigungen sind blockiert. Erlaube sie in den iPhone-Einstellungen unter Mitteilungen → Schönes Schrubben.</p>'
         : `<div class="row">
              <button id="push" class="${ps === 'on' ? 'secondary' : ''} grow">${ps === 'on' ? 'Aktiv ✓ – ausschalten' : 'Benachrichtigungen aktivieren'}</button>
              ${ps === 'on' ? '<button id="ptest" class="secondary">Test</button>' : ''}

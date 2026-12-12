@@ -1,5 +1,5 @@
 // Service Worker: Offline-Grundgerüst + Push-Benachrichtigungen
-const CACHE = 'putzplan-v3';
+const CACHE = 'schrubben-v4';
 const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'api.js', 'config.js', 'seed.js', 'manifest.webmanifest', 'icons/icon-192.png'];
 
 self.addEventListener('install', (e) => {
@@ -21,8 +21,8 @@ self.addEventListener('fetch', (e) => {
 
 self.addEventListener('push', (e) => {
   let d = {};
-  try { d = e.data.json(); } catch { d = { title: 'Putzplan', body: e.data?.text() }; }
-  e.waitUntil(self.registration.showNotification(d.title || 'Putzplan', {
+  try { d = e.data.json(); } catch { d = { title: 'Schönes Schrubben', body: e.data?.text() }; }
+  e.waitUntil(self.registration.showNotification(d.title || 'Schönes Schrubben', {
     body: d.body || '',
     icon: 'icons/icon-192.png',
     badge: 'icons/icon-192.png',

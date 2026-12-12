@@ -67,7 +67,7 @@ Deno.serve(async (req) => {
     const token = req.headers.get('Authorization')?.replace('Bearer ', '');
     const { data } = await db.auth.getUser(token);
     if (!data.user) return json({ error: 'not logged in' }, 401);
-    const sent = await sendTo(data.user.id, { title: 'Putzplan 🧽', body: 'Benachrichtigungen funktionieren!', url: './#home', tag: 'test' });
+    const sent = await sendTo(data.user.id, { title: 'Schönes Schrubben 🧽', body: 'Benachrichtigungen funktionieren!', url: './#home', tag: 'test' });
     return json({ sent });
   }
 
@@ -85,7 +85,7 @@ Deno.serve(async (req) => {
     const planned = new Set((plans ?? []).map((p) => p.member_id));
     for (const m of members ?? []) {
       if (planned.has(m.id)) continue;
-      const n = await sendTo(m.id, { title: 'Neue Woche, neuer Putzplan 🗓️', body: `Hey ${m.name}, wann willst du diese Woche putzen? Tippe zum Planen.`, url: './#plan', tag: 'plan' });
+      const n = await sendTo(m.id, { title: 'Neue Woche, neues Schrubben 🗓️', body: `Hey ${m.name}, wann willst du diese Woche putzen? Tippe zum Planen.`, url: './#plan', tag: 'plan' });
       log.push(`sunday→${m.name}:${n}`);
     }
   }

@@ -10,6 +10,6 @@ let html = r('index.html')
   .replace('<link rel="stylesheet" href="style.css">', `<style>${r('style.css')}</style>`)
   .replace(/<link rel="(manifest|apple-touch-icon|icon)"[^>]*>\n?/g, '')
   .replace('<script type="module" src="app.js"></script>', `<script type="module">\n${js}\n</script>`)
-  .replace('<title>Putzplan</title>', '<title>Putzplan – Demo</title><meta name="claude:search" content="Demo of a shared cleaning schedule app for two people. Rooms with checklists, weekly planning and statistics on who cleaned how often and how thoroughly. Mobile chore tracker with sample data.">');
+  .replace('<title>Schönes Schrubben</title>', '<title>Schönes Schrubben – Demo</title><meta name="claude:search" content="Demo of a shared cleaning schedule app for two people. Rooms with checklists, weekly planning and statistics on who cleaned how often and how thoroughly. Mobile chore tracker with sample data.">');
 writeFileSync(new URL('../demo.html', import.meta.url), html);
 console.log('demo.html', html.length);
