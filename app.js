@@ -201,6 +201,11 @@ function renderClean(roomId) {
       ${sec ? `<h3>${esc(sec)}</h3>` : '<div style="height:12px"></div>'}
       <div class="card" style="padding:0 14px">${due.filter((t) => (t.section || '') === sec).map((t) => row(t, false)).join('')}</div>
     `).join('')}
+    <form id="addf" class="card row" style="padding:8px 8px 8px 14px;margin-top:12px">
+      <input id="addt" placeholder="Neues To-do …" maxlength="120" style="border:0;padding:8px 0;background:transparent" aria-label="Neues To-do">
+      <button class="secondary" style="padding:9px 14px;white-space:nowrap">+ Hinzufügen</button>
+    </form>
+    <div class="muted small" style="margin:-4px 2px 0">Wird abgehakt und für alle künftigen Putzrunden in ${esc(room.name)} gespeichert.</div>
     ${extra.length ? `
       <details ${extra.some((t) => c.checked.has(t.id)) ? 'open' : ''}>
         <summary>Gerade nicht fällig (${extra.length}) – zählt als Bonus</summary>
@@ -225,6 +230,17 @@ function renderClean(roomId) {
     const allDone = due.every((t) => c.checked.has(t.id));
     due.forEach((t) => (allDone ? c.checked.delete(t.id) : c.checked.add(t.id)));
     rerender();
+  };
+  document.getElementById('addf').onsubmit = async (e) => {
+    e.preventDefault();
+    const title = document.getElementById('addt').value.trim();
+    if (!title) return;
+    const sort = Math.max(-1, ...tasks.map((t) => t.sort)) + 1;
+    await guard(async () => {
+      const row = await api.upsertTask({ room_id: roomId, section: null, title, interval_days: null, sort, archived: false });
+      if (row?.id) c.checked.add(row.id);
+      await refresh(); rerender(); toast('To-do hinzugefügt ✓');
+    });
   };
   app.querySelectorAll('[data-who]').forEach((b) => (b.onclick = () => { c.who = b.dataset.who; rerender(); }));
   document.getElementById('date').onchange = (e) => { c.date = e.target.value || isoDay(new Date()); };

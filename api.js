@@ -66,8 +66,8 @@ function supabaseApi() {
     },
     async upsertTask(t) {
       const { id, ...rest } = t;
-      if (id) must(await sb.from('tasks').update(rest).eq('id', id));
-      else must(await sb.from('tasks').insert(rest));
+      if (id) return must(await sb.from('tasks').update(rest).eq('id', id).select().single());
+      return must(await sb.from('tasks').insert(rest).select().single());
     },
     async updateMember(id, patch) { must(await sb.from('members').update(patch).eq('id', id)); },
     async savePushSub(sub) {
@@ -87,7 +87,7 @@ function supabaseApi() {
 // Demo (nur im Browser, mit erfundener Beispiel-Historie)
 // ------------------------------------------------------------
 function demoApi() {
-  const KEY = 'putzplan-demo-v1';
+  const KEY = 'putzplan-demo-v2';
   let db;
   const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch {} };
 
@@ -147,9 +147,10 @@ function demoApi() {
       persist();
     },
     async upsertTask(t) {
-      if (t.id) Object.assign(db.tasks.find((x) => x.id === t.id), t);
-      else db.tasks.push({ ...t, id: Math.max(0, ...db.tasks.map((x) => x.id)) + 1 });
-      persist();
+      let row;
+      if (t.id) row = Object.assign(db.tasks.find((x) => x.id === t.id), t);
+      else db.tasks.push((row = { ...t, id: Math.max(0, ...db.tasks.map((x) => x.id)) + 1 }));
+      persist(); return row;
     },
     async updateMember(id, patch) { Object.assign(db.members.find((m) => m.id === id), patch); persist(); },
     async savePushSub() {}, async deletePushSub() {},

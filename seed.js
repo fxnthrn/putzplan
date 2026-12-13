@@ -77,6 +77,11 @@ export const SEED_ROOMS = [
       [null, 'Pfand sortieren, ggf. Getränke nachbestellen'],
     ],
   },
+  {
+    id: 6, name: 'Ganze Wohnung', icon: '🏠', tasks: [
+      [null, 'Ganze Wohnung saugen (alle Räume inkl. Bodenleisten)'],
+    ],
+  },
 ];
 
 export function seedTasks() {

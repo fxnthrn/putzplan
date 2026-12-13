@@ -141,7 +141,8 @@ begin
       (2, 'Küche', '🍳', 1),
       (3, 'Wohnzimmer', '🛋️', 2),
       (4, 'Schlafzimmer', '🛏️', 3),
-      (5, 'Flur', '🚪', 4);
+      (5, 'Flur', '🚪', 4),
+      (6, 'Ganze Wohnung', '🏠', 5);
     insert into public.tasks (room_id, section, title, interval_days, sort) values
       (1, 'Dusche', 'Dusche innen und außen putzen', null, 0),
       (1, 'Dusche', 'Oberflächen mit Reiniger reinigen', null, 1),
@@ -198,7 +199,8 @@ begin
       (5, null, 'Schuhregal aufräumen', null, 3),
       (5, null, 'Garderobe aufräumen', null, 4),
       (5, null, 'Schrankecke aufräumen', null, 5),
-      (5, null, 'Pfand sortieren, ggf. Getränke nachbestellen', null, 6);
+      (5, null, 'Pfand sortieren, ggf. Getränke nachbestellen', null, 6),
+      (6, null, 'Ganze Wohnung saugen (alle Räume inkl. Bodenleisten)', null, 0);
     perform setval('public.rooms_id_seq', (select max(id) from public.rooms));
   end if;
 end $$;
