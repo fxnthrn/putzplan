@@ -2,6 +2,7 @@
 // - Wird stündlich per pg_cron aufgerufen (Header x-cron-secret).
 //   Sonntag 18 Uhr (Berlin): Planungsfrage an alle, die nächste Woche noch nichts geplant haben.
 //   Täglich 9 Uhr (Berlin): Erinnerung an alle, die für heute etwas geplant haben.
+// - Läuft alle 5 Minuten: Erinnerungen aus „Mein Planer“ (pünktlich / 30 / 60 Minuten vorher).
 // - Aus der App mit { test: true } aufrufbar → Test-Benachrichtigung an den eingeloggten User.
 //
 // Schlüssel (VAPID, Cron-Secret) liegen in der Tabelle public.app_secrets (RLS ohne Policies →
@@ -48,10 +49,10 @@ async function sendTo(memberId: string, msg: Msg) {
 // Datum/Uhrzeit in Berlin
 function berlinNow() {
   const parts = Object.fromEntries(
-    new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Berlin', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hour12: false, weekday: 'short' })
+    new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Berlin', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false, weekday: 'short' })
       .formatToParts(new Date()).map((p) => [p.type, p.value]),
   );
-  return { day: `${parts.year}-${parts.month}-${parts.day}`, hour: Number(parts.hour) % 24, weekday: parts.weekday as string };
+  return { day: `${parts.year}-${parts.month}-${parts.day}`, hour: Number(parts.hour) % 24, minute: Number(parts.minute), weekday: parts.weekday as string };
 }
 function addDays(iso: string, n: number) {
   const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n);
@@ -81,7 +82,8 @@ Deno.serve(async (req) => {
   const rooms = Object.fromEntries(((await db.from('rooms').select('id, name')).data ?? []).map((r) => [r.id, r.name]));
   const log: string[] = [];
 
-  if ((now.weekday === 'Sun' && now.hour === 18) || force === 'sunday') {
+  const topOfHour = now.minute < 5; // Cron läuft alle 5 Minuten
+  if ((now.weekday === 'Sun' && now.hour === 18 && topOfHour) || force === 'sunday') {
     const mon = addDays(now.day, 1), sun = addDays(now.day, 7);
     const { data: plans } = await db.from('plans').select('member_id').gte('day', mon).lte('day', sun);
     const planned = new Set((plans ?? []).map((p) => p.member_id));
@@ -92,7 +94,7 @@ Deno.serve(async (req) => {
     }
   }
 
-  if (now.hour === 9 || force === 'daily') {
+  if ((now.hour === 9 && topOfHour) || force === 'daily') {
     const { data: plans } = await db.from('plans').select('member_id, room_ids').eq('day', now.day);
     for (const p of plans ?? []) {
       if (!p.room_ids?.length) continue;
@@ -100,6 +102,20 @@ Deno.serve(async (req) => {
       const n = await sendTo(p.member_id, { title: 'Heute ist Putztag 🧽', body: `Geplant: ${names}`, url: APP + '#clean', tag: 'today' });
       log.push(`daily→${p.member_id}:${n}`);
     }
+  }
+
+  // --- Erinnerungen aus „Mein Planer“ ---
+  const nowMin = now.hour * 60 + now.minute;
+  const { data: due } = await db.from('planner_items').select('id, owner, title, time, remind_min')
+    .eq('day', now.day).eq('done', false).is('reminded_at', null).not('remind_min', 'is', null).not('time', 'is', null);
+  for (const it of due ?? []) {
+    const [h, m] = String(it.time).split(':').map(Number);
+    const fire = h * 60 + m - it.remind_min;
+    if (fire > nowMin || fire < nowMin - 60) continue; // noch nicht dran oder zu alt
+    const when = it.remind_min ? `in ${it.remind_min === 60 ? '1 Stunde' : it.remind_min + ' Minuten'}` : 'jetzt';
+    const n = await sendTo(it.owner, { title: it.title, body: `${String(it.time).slice(0, 5)} Uhr · ${when}`, url: APP + '#plan', tag: 'pi-' + it.id });
+    await db.from('planner_items').update({ reminded_at: new Date().toISOString() }).eq('id', it.id);
+    log.push(`remind→${it.id}:${n}`);
   }
 
   return json({ now, log });
