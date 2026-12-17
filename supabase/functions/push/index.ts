@@ -9,6 +9,8 @@
 import webpush from 'npm:web-push@3.6.7';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
+const APP = 'https://fxnthrn.github.io/schlieplich/';
+
 const cors = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
@@ -67,7 +69,7 @@ Deno.serve(async (req) => {
     const token = req.headers.get('Authorization')?.replace('Bearer ', '');
     const { data } = await db.auth.getUser(token);
     if (!data.user) return json({ error: 'not logged in' }, 401);
-    const sent = await sendTo(data.user.id, { title: 'Schönes Schrubben 🧽', body: 'Benachrichtigungen funktionieren!', url: './#home', tag: 'test' });
+    const sent = await sendTo(data.user.id, { title: 'Schlieplich', body: 'Benachrichtigungen funktionieren! 🧽', url: APP + '#home', tag: 'test' });
     return json({ sent });
   }
 
@@ -85,7 +87,7 @@ Deno.serve(async (req) => {
     const planned = new Set((plans ?? []).map((p) => p.member_id));
     for (const m of members ?? []) {
       if (planned.has(m.id)) continue;
-      const n = await sendTo(m.id, { title: 'Neue Woche, neues Schrubben 🗓️', body: `Hey ${m.name}, wann willst du diese Woche putzen? Tippe zum Planen.`, url: './#plan', tag: 'plan' });
+      const n = await sendTo(m.id, { title: 'Neue Woche, neues Schrubben 🗓️', body: `Hey ${m.name}, wann willst du diese Woche putzen? Tippe zum Planen.`, url: APP + '#clean/plan', tag: 'plan' });
       log.push(`sunday→${m.name}:${n}`);
     }
   }
@@ -95,7 +97,7 @@ Deno.serve(async (req) => {
     for (const p of plans ?? []) {
       if (!p.room_ids?.length) continue;
       const names = p.room_ids.map((id: number) => rooms[id]).filter(Boolean).join(', ');
-      const n = await sendTo(p.member_id, { title: 'Heute ist Putztag 🧽', body: `Geplant: ${names}`, url: './#home', tag: 'today' });
+      const n = await sendTo(p.member_id, { title: 'Heute ist Putztag 🧽', body: `Geplant: ${names}`, url: APP + '#clean', tag: 'today' });
       log.push(`daily→${p.member_id}:${n}`);
     }
   }

@@ -1,3 +1,5 @@
+> **Umgezogen:** Schönes Schrubben ist jetzt der Bereich „Putzen“ in [Schlieplich](https://fxnthrn.github.io/schlieplich/) ([Repo](https://github.com/fxnthrn/schlieplich)). Diese Seite leitet nur noch weiter; Datenbank und Push-Funktion werden weiter genutzt.
+
 # Schönes Schrubben 🧽
 
 Kleine Web-App (PWA) für zwei Personen: Putz-Checklisten pro Raum, Wochenplanung,
